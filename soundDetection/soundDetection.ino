@@ -25,21 +25,6 @@
 // If your target is limited in memory remove this macro to save 10K RAM
 #define EIDSP_QUANTIZE_FILTERBANK 0
 
-/*
- ** NOTE: If you run into TFLite arena allocation issue.
- **
- ** This may be due to may dynamic memory fragmentation.
- ** Try defining "-DEI_CLASSIFIER_ALLOCATION_STATIC" in boards.local.txt (create
- ** if it doesn't exist) and copy this file to
- ** `<ARDUINO_CORE_INSTALL_PATH>/arduino/hardware/<mbed_core>/<core_version>/`.
- **
- ** See
- ** (https://support.arduino.cc/hc/en-us/articles/360012076960-Where-are-the-installed-cores-located-)
- ** to find where Arduino installs cores on your machine.
- **
- ** If the problem persists then there's not enough memory for this model and application.
- */
-
 /* Includes ---------------------------------------------------------------- */
 //the generated edge-impulse inferencing libary
 #include <CA3_inferencing.h>
@@ -70,7 +55,7 @@ static bool record_status = true;
 /**
  * @brief      Arduino setup function
  */
-void setup() {
+void setupSoundDetection() {
   // put your setup code here, to run once:
   Serial.begin(115200);
   // comment out the below line to cancel the wait for USB connection (needed for native USB)
@@ -115,7 +100,7 @@ void setup() {
 /**
  * @brief      Arduino main function. Runs the inferencing loop.
  */
-void loop() {
+void loopSoundDetection() {
   bool m = microphone_inference_record();
   if (!m) {
     ei_printf("ERR: Failed to record audio...\n");
@@ -166,6 +151,7 @@ void loop() {
     if (strcmp(predicted_label, "knock") == 0) {
       Serial.println("DOOR KNOCK DETECTED");
       digitalWrite(LED_KNOCK, HIGH);
+      loopDisplaySymbols();
     }
 
     else if (strcmp(predicted_label, "ringtone") == 0) {
