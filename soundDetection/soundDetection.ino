@@ -34,9 +34,14 @@ I2SClass I2S;
 #define SAMPLE_RATE 16000U
 #define SAMPLE_BITS 16
 #define LED_BUILT_IN 21
+#include "grove_two_rgb_led_matrix.h"
+
+extern GroveTwoRGBLedMatrixClass matrix;
 
 const int LED_RING = D1;
 const int LED_KNOCK = D3;
+extern unsigned long ledStartTime;
+extern bool ledRunning; 
 
 /** Audio buffers, pointers and selectors */
 typedef struct {
@@ -151,7 +156,10 @@ void loopSoundDetection() {
     if (strcmp(predicted_label, "knock") == 0) {
       Serial.println("DOOR KNOCK DETECTED");
       digitalWrite(LED_KNOCK, HIGH);
-      loopDisplaySymbols();
+    
+      if (millis() - ledStartTime < 3000) {
+        loopDisplaySymbols();
+      }
     }
 
     else if (strcmp(predicted_label, "ringtone") == 0) {
@@ -173,6 +181,9 @@ void loopSoundDetection() {
     digitalWrite(LED_RING, LOW);
   }
 
+  if(millis() - ledStartTime >= 3000) {
+    matrix.stopDisplay();
+  }
 
 
 #if EI_CLASSIFIER_HAS_ANOMALY == 1

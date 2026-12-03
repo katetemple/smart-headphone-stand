@@ -16,7 +16,7 @@ void loop() {
   // Serial.println(hallValue);
 
   // If no magnetic field, start system
-  if (hallValue == 0) {
+  if (hallValue == 1) {
     loopSoundDetection();
   }
 }
