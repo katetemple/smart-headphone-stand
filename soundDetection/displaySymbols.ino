@@ -139,7 +139,10 @@ void setupDisplaySymbol() {
     SERIAL.println("Matrix init success!!!");
 }
 
+const uint8_t myFramesArray[] = {doorAnimation};
+
 void loopDisplaySymbols() {
     // ledRunning = true;
-    matrix.displayFrames(doorAnimation, 1000, true, 2);
+    // matrix.displayFrames(doorAnimation, 1000, true, 2);
+    matrix.displayColorAnimation(myFramesArray[0], 5000, true);
 }
