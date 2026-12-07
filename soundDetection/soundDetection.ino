@@ -156,10 +156,16 @@ void loopSoundDetection() {
     if (strcmp(predicted_label, "knock") == 0) {
       Serial.println("DOOR KNOCK DETECTED");
       digitalWrite(LED_KNOCK, HIGH);
-    
-      if (millis() - ledStartTime < 3000) {
-        loopDisplaySymbols();
+
+
+      if(!ledRunning) {
+        ledRunning = true;
+        if(millis() - ledStartTime >= 3000) {
+          ledStartTime = millis();
+          loopDisplaySymbols();
+        }
       }
+    
     }
 
     else if (strcmp(predicted_label, "ringtone") == 0) {
@@ -172,6 +178,11 @@ void loopSoundDetection() {
       digitalWrite(LED_KNOCK, LOW);
       digitalWrite(LED_RING, LOW);
     }
+
+    if(millis() - ledStartTime >= 3000) {
+        matrix.stopDisplay();
+        ledRunning = false;
+      }
   }
 
   else {
@@ -179,10 +190,6 @@ void loopSoundDetection() {
     digitalWrite(LED_BUILT_IN, HIGH);
     digitalWrite(LED_KNOCK, LOW);
     digitalWrite(LED_RING, LOW);
-  }
-
-  if(millis() - ledStartTime >= 3000) {
-    matrix.stopDisplay();
   }
 
 
