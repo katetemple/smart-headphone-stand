@@ -1,16 +1,14 @@
-#define BLYNK_TEMPLATE_ID "TMPL4Fpfn1n4m"
-#define BLYNK_TEMPLATE_NAME "CA3 - XIAO ESP32S3"
-#define BLYNK_AUTH_TOKEN "KFBrsbq9kixuN1RGPty-U2Vazzk-SxrZ"
 #define BLYNK_PRINT Serial
 
+#include "secrets.h"
 #include <WiFi.h>
 #include <BlynkSimpleEsp32_SSL.h>
 
 #include "grove_two_rgb_led_matrix.h"
 
 
-char ssid[] = "Kate ";
-char pass[] = "matthew0033";
+char ssid[] = WIFI_SSID;
+char pass[] = WIFI_PASSWORD;
 
 const int HALL_PIN = D2;
 
