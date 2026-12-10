@@ -1,4 +1,4 @@
-#include <CA3_inferencing.h>
+
 
 /* Edge Impulse Arduino examples
  * Copyright (c) 2022 EdgeImpulse Inc.
@@ -23,7 +23,7 @@
  */
 
 // If your target is limited in memory remove this macro to save 10K RAM
-#define EIDSP_QUANTIZE_FILTERBANK 0
+// #define EIDSP_QUANTIZE_FILTERBANK 0
 
 /* Includes ---------------------------------------------------------------- */
 //the generated edge-impulse inferencing libary
@@ -36,12 +36,8 @@ I2SClass I2S;
 #define LED_BUILT_IN 21
 #include "grove_two_rgb_led_matrix.h"
 
-extern GroveTwoRGBLedMatrixClass matrix;
-
 const int LED_RING = D1;
 const int LED_KNOCK = D3;
-extern unsigned long ledStartTime;
-extern bool ledRunning; 
 
 /** Audio buffers, pointers and selectors */
 typedef struct {
@@ -61,8 +57,6 @@ static bool record_status = true;
  * @brief      Arduino setup function
  */
 void setupSoundDetection() {
-  // put your setup code here, to run once:
-  Serial.begin(115200);
   // comment out the below line to cancel the wait for USB connection (needed for native USB)
   while (!Serial)
     ;
@@ -157,20 +151,14 @@ void loopSoundDetection() {
       Serial.println("DOOR KNOCK DETECTED");
       digitalWrite(LED_KNOCK, HIGH);
 
-
-      if(!ledRunning) {
-        ledRunning = true;
-        if(millis() - ledStartTime >= 3000) {
-          ledStartTime = millis();
-          loopDisplaySymbols();
-        }
-      }
-    
+      displayDoor();
     }
 
     else if (strcmp(predicted_label, "ringtone") == 0) {
       Serial.println("PHONE RINGING DETECTED");
       digitalWrite(LED_RING, HIGH);
+
+      displayPhone();
     }
 
     else if (strcmp(predicted_label, "background") == 0) {
@@ -178,11 +166,6 @@ void loopSoundDetection() {
       digitalWrite(LED_KNOCK, LOW);
       digitalWrite(LED_RING, LOW);
     }
-
-    if(millis() - ledStartTime >= 3000) {
-        matrix.stopDisplay();
-        ledRunning = false;
-      }
   }
 
   else {
