@@ -60,8 +60,10 @@ void loop() {
   if(Blynk.connected() && listening != previousListeningStatus) {
     if (listening) {
       Blynk.virtualWrite(V1, "Listening...");
+      Blynk.virtualWrite(V0, true);
     } else {
       Blynk.virtualWrite(V1, "Not listening");
+      Blynk.virtualWrite(V0, false);
     }
     previousListeningStatus = listening;
   }

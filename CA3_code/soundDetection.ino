@@ -183,6 +183,7 @@ void loopSoundDetection() {
 #endif
 }
 
+//3 takes in audio samples 
 static void audio_inference_callback(uint32_t n_bytes) {
   for (int i = 0; i < n_bytes >> 1; i++) {
     inference.buffer[inference.buf_count++] = sampleBuffer[i];
@@ -193,6 +194,7 @@ static void audio_inference_callback(uint32_t n_bytes) {
   }
 }
 
+//2
 static void capture_samples(void *arg) {
 
   const size_t i2s_bytes_to_read = (uint32_t)arg;
@@ -225,6 +227,7 @@ static void capture_samples(void *arg) {
   vTaskDelete(NULL);
 }
 
+//1
 /**
  * @brief      Init inferencing struct and setup/start PDM
  *
