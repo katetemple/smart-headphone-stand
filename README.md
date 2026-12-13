@@ -44,7 +44,7 @@ Open `main/main.ino` in Arduino IDE.
 Install the ESP32 package by Espressif Systems in boards managers.
 Add the following URL to Additional Boards Manager URLs in Files -> Preferences:
 
-`https://espressif.github.io/arduino-esp32/package_esp32_index.json
+`https://raw.githubusercontent.com/espressif/arduino-esp32/gh-pages/package_esp32_index.json`
 
 ## Edge Impulse Model
 
