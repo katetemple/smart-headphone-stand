@@ -1,5 +1,3 @@
-
-
 /* Edge Impulse Arduino examples
  * Copyright (c) 2022 EdgeImpulse Inc.
  *
@@ -22,24 +20,16 @@
  * SOFTWARE.
  */
 
-// If your target is limited in memory remove this macro to save 10K RAM
-// #define EIDSP_QUANTIZE_FILTERBANK 0
-
-/* Includes ---------------------------------------------------------------- */
-//the generated edge-impulse inferencing libary
+// Generated Edge Impulse inferencing library
 #include <CA3_inferencing.h>
 #include <ESP_I2S.h>
 I2SClass I2S;
 
-#define SAMPLE_RATE 16000U
-#define SAMPLE_BITS 16
-#define LED_BUILT_IN 21
-#include "grove_two_rgb_led_matrix.h"
+const uint32_t SAMPLE_RATE = 16000U;
+const float CONFIDENCE_THRESHOLD = 0.80f;
+const int AUDIO_GAIN = 8;
 
-const int LED_RING = D1;
-const int LED_KNOCK = D3;
-
-/** Audio buffers, pointers and selectors */
+// Structure used to manage the audio inference buffer
 typedef struct {
   int16_t *buffer;
   uint8_t buf_ready;
@@ -53,56 +43,44 @@ static signed short sampleBuffer[sample_buffer_size];
 static bool debug_nn = false;  // Set this to true to see e.g. features generated from the raw signal
 static bool record_status = true;
 
-/**
- * @brief      Arduino setup function
- */
+// Initialise the microphone and start audio capture
 void setupSoundDetection() {
-  // comment out the below line to cancel the wait for USB connection (needed for native USB)
-  while (!Serial)
-    ;
   Serial.println("Edge Impulse Inferencing Demo");
 
-  pinMode(LED_BUILT_IN, OUTPUT);     // Set the pin as output
-  pinMode(LED_RING, OUTPUT);
-  pinMode(LED_KNOCK, OUTPUT);
-  digitalWrite(LED_BUILT_IN, HIGH);  //Turn off
-  digitalWrite(LED_RING, LOW);
-  digitalWrite(LED_KNOCK, LOW);
-  // setup 42 PDM clock and 41 PDM data pins
+  // Configure the onboard microphone's PDM clock and data pins
   I2S.setPinsPdmRx(42, 41);
-  if (!I2S.begin(I2S_MODE_PDM_RX, 16000, I2S_DATA_BIT_WIDTH_16BIT, I2S_SLOT_MODE_MONO)) {
-    Serial.println("Failed to initialize I2S!");
-    while (1)
-      ;
-  }
 
-  // summary of inferencing settings (from model_metadata.h)
+  // Retry microphone initialisation until successful (system cannot fulfil its purpose without the microphone)
+  while (!I2S.begin(I2S_MODE_PDM_RX, SAMPLE_RATE, I2S_DATA_BIT_WIDTH_16BIT, I2S_SLOT_MODE_MONO)) {
+    Serial.println("Failed to initialize I2S!");
+    I2S.end();
+    delay(1000);
+  }
+  Serial.println("Microphone initialised successfully");
+
+  // Summary of inferencing settings (from model_metadata.h)
   ei_printf("Inferencing settings:\n");
   ei_printf("\tInterval: ");
   ei_printf_float((float)EI_CLASSIFIER_INTERVAL_MS);
   ei_printf(" ms.\n");
   ei_printf("\tFrame size: %d\n", EI_CLASSIFIER_DSP_INPUT_FRAME_SIZE);
-  ei_printf("\tSample length: %d ms.\n", EI_CLASSIFIER_RAW_SAMPLE_COUNT / 16);
+  ei_printf("\tSample length: %d ms.\n", EI_CLASSIFIER_RAW_SAMPLE_COUNT / (SAMPLE_RATE / 1000));
   ei_printf("\tNo. of classes: %d\n", sizeof(ei_classifier_inferencing_categories) / sizeof(ei_classifier_inferencing_categories[0]));
 
-  ei_printf("\nStarting continious inference in 2 seconds...\n");
-  ei_sleep(2000);
-
-  if (microphone_inference_start(EI_CLASSIFIER_RAW_SAMPLE_COUNT) == false) {
-    ei_printf("ERR: Could not allocate audio buffer (size %d), this could be due to the window length of your model\r\n", EI_CLASSIFIER_RAW_SAMPLE_COUNT);
-    return;
+  // Retry audio capture initialisation until successful (system cannot fulfil its purpose without audio capture)
+  while (!microphone_inference_start(EI_CLASSIFIER_RAW_SAMPLE_COUNT)) {
+    Serial.println("Failed to initialise audio capture. Retrying...");
+    delay(1000);
   }
+  Serial.println("Audio capture initialised successfully");
 
   ei_printf("Recording...\n");
 }
 
-/**
- * @brief      Arduino main function. Runs the inferencing loop.
- */
+// Classify captured audio and trigger the corresponding visual symbol
 void loopSoundDetection() {
-  bool m = microphone_inference_record();
-  if (!m) {
-    ei_printf("ERR: Failed to record audio...\n");
+  // Skip classification if a complete audio window is not yet available
+  if (!microphone_inference_record()) {
     return;
   }
 
@@ -117,8 +95,8 @@ void loopSoundDetection() {
     return;
   }
 
-  int pred_index = 0;    // Initialize pred_index
-  float pred_value = 0;  // Initialize pred_value
+  int pred_index = 0;
+  float pred_value = 0;
 
   // print the predictions
   ei_printf("Predictions ");
@@ -136,45 +114,29 @@ void loopSoundDetection() {
     }
   }
 
-  // Display inference result
-  // Match by label name, not index, so the label order does not matter.
-  // Change "hello" to your own keyword.
 
-  // Display inference result
-
+  // Identify the sound with the highest prediction
   const char *predicted_label =
     result.classification[pred_index].label;
 
-  if (pred_value >= 0.80) {
-
+  // Only respond to sounds above the confidence threshold
+  if (pred_value >= CONFIDENCE_THRESHOLD) {
     if (strcmp(predicted_label, "knock") == 0) {
       Serial.println("DOOR KNOCK DETECTED");
-      digitalWrite(LED_KNOCK, HIGH);
-
       displayDoor();
     }
 
     else if (strcmp(predicted_label, "ringtone") == 0) {
       Serial.println("PHONE RINGING DETECTED");
-      digitalWrite(LED_RING, HIGH);
-
       displayPhone();
     }
 
     else if (strcmp(predicted_label, "background") == 0) {
       Serial.println("Background noise");
-      digitalWrite(LED_KNOCK, LOW);
-      digitalWrite(LED_RING, LOW);
     }
-  }
-
-  else {
+  } else {
     Serial.println("Uncertain prediction");
-    digitalWrite(LED_BUILT_IN, HIGH);
-    digitalWrite(LED_KNOCK, LOW);
-    digitalWrite(LED_RING, LOW);
   }
-
 
 #if EI_CLASSIFIER_HAS_ANOMALY == 1
   ei_printf("    anomaly score: ");
@@ -183,7 +145,7 @@ void loopSoundDetection() {
 #endif
 }
 
-//3 takes in audio samples 
+// Copy captured audio samples into the inference buffer
 static void audio_inference_callback(uint32_t n_bytes) {
   for (int i = 0; i < n_bytes >> 1; i++) {
     inference.buffer[inference.buf_count++] = sampleBuffer[i];
@@ -194,7 +156,7 @@ static void audio_inference_callback(uint32_t n_bytes) {
   }
 }
 
-//2
+// Continuously capture and amplify microphone samples in a seperate task
 static void capture_samples(void *arg) {
 
   const size_t i2s_bytes_to_read = (uint32_t)arg;
@@ -212,9 +174,9 @@ static void capture_samples(void *arg) {
         ei_printf("Partial I2S read\n");
       }
 
-      // scale the data (otherwise the sound is too quiet)
+      // Amplify microphone samples to improve sound detection
       for (size_t x = 0; x < bytes_read / 2; x++) {
-        sampleBuffer[x] = (int16_t)(sampleBuffer[x]) * 8;
+        sampleBuffer[x] = (int16_t)(sampleBuffer[x]) * AUDIO_GAIN;
       }
 
       if (record_status) {
@@ -227,14 +189,7 @@ static void capture_samples(void *arg) {
   vTaskDelete(NULL);
 }
 
-//1
-/**
- * @brief      Init inferencing struct and setup/start PDM
- *
- * @param[in]  n_samples  The n samples
- *
- * @return     { description_of_the_return_value }
- */
+// Allocate the audio buffer and create the audio capture task
 static bool microphone_inference_start(uint32_t n_samples) {
   inference.buffer = (int16_t *)malloc(n_samples * sizeof(int16_t));
 
@@ -245,11 +200,6 @@ static bool microphone_inference_start(uint32_t n_samples) {
   inference.buf_count = 0;
   inference.n_samples = n_samples;
   inference.buf_ready = 0;
-
-  //    if (i2s_init(EI_CLASSIFIER_FREQUENCY)) {
-  //        ei_printf("Failed to start I2S!");
-  //    }
-
   ei_sleep(100);
 
   record_status = true;
@@ -259,37 +209,21 @@ static bool microphone_inference_start(uint32_t n_samples) {
   return true;
 }
 
-/**
- * @brief      Wait on new data
- *
- * @return     True when finished
- */
+// Check whether a complete window of audio samples is available
 static bool microphone_inference_record(void) {
-  bool ret = true;
-
-  while (inference.buf_ready == 0) {
-    delay(10);
+  if (inference.buf_ready == 0) {
+    return false;
   }
 
   inference.buf_ready = 0;
-  return ret;
+  return true;
 }
 
-/**
- * Get raw audio signal data
- */
+// Convert audio samples into the format required by the classifier
 static int microphone_audio_signal_get_data(size_t offset, size_t length, float *out_ptr) {
   numpy::int16_to_float(&inference.buffer[offset], out_ptr, length);
 
   return 0;
-}
-
-/**
- * @brief      Stop PDM and release buffers
- */
-static void microphone_inference_end(void) {
-  record_status = false;
-  free(inference.buffer);  // sampleBuffer is a static array and must not be freed
 }
 
 #if !defined(EI_CLASSIFIER_SENSOR) || EI_CLASSIFIER_SENSOR != EI_CLASSIFIER_SENSOR_MICROPHONE
