@@ -56,9 +56,9 @@ Install the trained model by going to the Deployment section, select **Arduino l
 
 ## How to set up the Blynk template
 
-2. Open the Templates section and create a new template..
-3. Select ESP32 as the hardware and Wi-Fi as the connection type.
-4. Open the template's Datastreams section and create the following datastreams.
+1. Open the Templates section and create a new template..
+2. Select ESP32 as the hardware and Wi-Fi as the connection type.
+3. Open the template's Datastreams section and create the following datastreams.
 
 | Virtual pin | Name                | Data type | Settings / purpose                          |
 | ----------- | ------------------- | --------- | ------------------------------------------- |
@@ -74,8 +74,8 @@ Create a new device from the template in Blynk Console. Get its authentication t
 
 ## Wi-Fi and Blynk Credentials
 
-2. Make a copy of secrets.example.h and name it `secrets.h`.
-3. Insert Wi-Fi and Blynk details.
+1. Make a copy of secrets.example.h and name it `secrets.h`.
+2. Insert Wi-Fi and Blynk details.
 
 ## How to upload the Firmware
 
@@ -98,6 +98,6 @@ Create a new device from the template in Blynk Console. Get its authentication t
 
 Wi-Fi is only needed for the remote dashboard. The system works locally offline aswell.
 
-## 10. Documentation and Demonstration Video
+## Demonstration Video
 
-\*\*[INSERT DEMONSTRATION VIDEO URL]
+[DEMONSTRATION VIDEO](https://iadt-my.sharepoint.com/:v:/r/personal/n00232220_iadt_ie/_layouts/15/stream.aspx?id=%2Fpersonal%2Fn00232220_iadt_ie%2FDocuments%2FCA3_demo.mov&nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJTdHJlYW1XZWJBcHAiLCJyZWZlcnJhbFZpZXciOiJTaGFyZURpYWxvZy1MaW5rIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXcifX0%3D&share=cQpXj7btAOdsS5RAIm-ONy7NEgUDQD5vyObffNM6a33EmpYDcQ)
